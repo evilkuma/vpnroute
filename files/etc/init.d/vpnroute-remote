@@ -1,0 +1,42 @@
+#!/bin/sh /etc/rc.common
+# vpnroute: удалённый доступ к домашнему ПК. Отдельный процесс Xray: включение и
+# выключение не прерывает основной VPN, а доступ работает и при выключенной
+# маршрутизации.
+
+START=99
+STOP=10
+USE_PROCD=1
+
+RUN_DIR=/var/etc/vpnroute
+CONF=$RUN_DIR/remote.json
+
+log() {
+	logger -t vpnroute-remote "$*"
+}
+
+start_service() {
+	local enabled out
+
+	config_load vpnroute
+	config_get_bool enabled remote enabled 0
+	[ "$enabled" = 1 ] || return 0
+
+	mkdir -p "$RUN_DIR"
+	out="$(ucode /usr/share/vpnroute/remote.uc gen 2>&1)" || { log "не запущено: $out"; return 1; }
+	out="$(/usr/bin/xray run -test -c "$CONF" 2>&1)" || { log "конфигурация не прошла проверку: $out"; return 1; }
+
+	procd_open_instance xray
+	procd_set_param command /bin/sh /usr/share/vpnroute/remote-run.sh
+	procd_set_param file "$CONF"
+	procd_set_param respawn 3600 5 0
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+reload_service() {
+	start
+}
+
+service_triggers() {
+	procd_add_reload_trigger "vpnroute"
+}

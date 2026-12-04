@@ -13,6 +13,10 @@ log() { echo "[vpnroute] $*"; }
 rm -f /etc/init.d/vpnroute-trace
 rm -rf /tmp/vpnroute-trace
 
+if [ -x /etc/init.d/vpnroute-remote ]; then
+	/etc/init.d/vpnroute-remote stop
+	/etc/init.d/vpnroute-remote disable
+fi
 if [ -x /etc/init.d/vpnroute ]; then
 	/etc/init.d/vpnroute stop
 	/etc/init.d/vpnroute disable
@@ -24,7 +28,7 @@ if [ "$(uci -q get dhcp.@dnsmasq[0].serversfile)" = "/etc/vpnroute/dnsmasq.serve
 	/etc/init.d/dnsmasq restart
 fi
 
-rm -f /etc/init.d/vpnroute /usr/bin/vpnroute /etc/hotplug.d/iface/90-vpnroute /etc/hotplug.d/dhcp/90-vpnroute
+rm -f /etc/init.d/vpnroute /etc/init.d/vpnroute-remote /var/run/vpnroute-remote.fifo /tmp/vpnroute-remote.last /tmp/vpnroute-remote.up /usr/bin/vpnroute /etc/hotplug.d/iface/90-vpnroute /etc/hotplug.d/dhcp/90-vpnroute
 rm -rf /usr/share/vpnroute /var/etc/vpnroute /etc/vpnroute /www/luci-static/resources/view/vpnroute /www/luci-static/resources/vpnroute /tmp/vpnroute-update
 if grep -q 'vpnroute update check' /etc/crontabs/root 2>/dev/null; then
 	sed -i '/vpnroute update check/d' /etc/crontabs/root

@@ -7,6 +7,7 @@
 'require vpnroute.lists as lists';
 'require vpnroute.devices as devices';
 'require vpnroute.servers as servers';
+'require vpnroute.remote as remote';
 'require vpnroute.diag as diag';
 'require vpnroute.settings as settings';
 
@@ -18,6 +19,7 @@ const PAGES = [
 	{ id: 'lists', label: _('Сайты и адреса'), mod: lists },
 	{ id: 'devices', label: _('Устройства'), mod: devices },
 	{ id: 'servers', label: _('Серверы'), mod: servers },
+	{ id: 'remote', label: _('Удалённый доступ'), mod: remote },
 	{ id: 'diag', label: _('Диагностика'), mod: diag },
 	{ id: 'settings', label: _('Настройки'), mod: settings }
 ];

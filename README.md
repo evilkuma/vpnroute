@@ -27,6 +27,7 @@
 | [docs/lists.md](docs/lists.md) | Как заполнять списки, пример для YouTube |
 | [docs/trace.md](docs/trace.md) | Диагностика трафика устройства: поиск того, что блокирует провайдер |
 | [docs/updates.md](docs/updates.md) | Версии, обновление кнопкой из админки, выпуск релиза |
+| [docs/remote.md](docs/remote.md) | Удалённый доступ к домашнему ПК (RDP) через свой сервер |
 | [docs/plan.md](docs/plan.md) | Состояние работ, решения, результаты проверок, как проверять трафик |
 | [docs/firmware-upgrade.md](docs/firmware-upgrade.md) | Прошивка AX3000T на OpenWrt 25.12 |
 
@@ -103,6 +104,8 @@ files/                          файлы, которые копируются 
   usr/share/vpnroute/update.uc  проверка и установка обновлений с GitHub
   usr/share/vpnroute/discover.uc поиск доменов, с которых сайт загружает файлы
   usr/share/vpnroute/probe.uc   проверка, открывается ли сайт без VPN
+  usr/share/vpnroute/remote.uc  удалённый доступ к домашнему ПК (служба vpnroute-remote)
+  usr/share/vpnroute/link.uc    разбор ключей vless://
   usr/share/vpnroute/builtin.uc чтение встроенных списков
   usr/share/vpnroute/lists/     встроенные списки по сервисам
   usr/share/vpnroute/VERSION    номер версии

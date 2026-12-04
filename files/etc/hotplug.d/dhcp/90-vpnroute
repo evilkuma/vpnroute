@@ -5,6 +5,14 @@
 
 [ -n "$IPADDR" ] && [ -n "$MACADDR" ] || exit 0
 case "$IPADDR" in *:*) exit 0 ;; esac
+
+# адрес ПК для удалённого доступа изменился: пересобрать настройки службы
+if [ "$ACTION" != remove ] && [ "$(uci -q get vpnroute.remote.enabled)" = 1 ] &&
+	[ "$(uci -q get vpnroute.remote.mac | tr 'A-Z' 'a-z')" = "$(echo "$MACADDR" | tr 'A-Z' 'a-z')" ] &&
+	! grep -qF "\"$IPADDR:3389\"" /var/etc/vpnroute/remote.json 2>/dev/null; then
+	/etc/init.d/vpnroute-remote reload &
+fi
+
 nft list set inet vpnroute tunnel_ip4 >/dev/null 2>&1 || exit 0
 
 . /lib/functions.sh

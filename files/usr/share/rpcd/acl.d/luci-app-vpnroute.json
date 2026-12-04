@@ -18,6 +18,7 @@
 				"/usr/bin/vpnroute trace dump": [ "exec" ],
 				"/usr/bin/vpnroute trace status": [ "exec" ],
 				"/usr/bin/vpnroute update status": [ "exec" ],
+				"/usr/bin/vpnroute remote status": [ "exec" ],
 				"/usr/share/vpnroute/lists/*": [ "read" ]
 			}
 		},
@@ -26,6 +27,7 @@
 			"file": {
 				"/usr/bin/vpnroute device *": [ "exec" ],
 				"/usr/bin/vpnroute apply": [ "exec" ],
+				"/usr/bin/vpnroute remote wake": [ "exec" ],
 				"/usr/bin/vpnroute enable": [ "exec" ],
 				"/usr/bin/vpnroute disable": [ "exec" ],
 				"/usr/bin/vpnroute restart": [ "exec" ],

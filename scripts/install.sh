@@ -53,6 +53,11 @@ if [ "$NO_DEPS" = 0 ]; then
 	fi
 fi
 
+# будит ПК при удалённом подключении; без него всё остальное работает
+if [ "$NO_DEPS" = 0 ] && [ ! -f /usr/lib/ucode/socket.so ]; then
+	{ apk add ucode-mod-socket || opkg install ucode-mod-socket; } >/dev/null 2>&1 || log "ucode-mod-socket не установлен: роутер не сможет будить ПК"
+fi
+
 command -v xray >/dev/null 2>&1 || die "xray не установлен"
 log "версия Xray: $(xray version 2>/dev/null | head -n1)"
 
@@ -70,6 +75,8 @@ for f in "$FILES"/usr/share/vpnroute/*.uc; do
 	# модули (без #!) проверяются через импортирующие их скрипты:
 	# отдельно они не компилируются
 	head -n1 "$f" | grep -q '^#!' || continue
+	# модуль socket необязателен, без него wake.uc не проверить
+	[ "${f##*/}" = wake.uc ] && [ ! -f /usr/lib/ucode/socket.so ] && continue
 	out="$(ucode -c -o /tmp/vpnroute-check.bin "$f" 2>&1)" || {
 		rm -f /tmp/vpnroute-check.bin
 		die "ошибка в ${f#$FILES}, установка отменена, файлы не изменены:
@@ -95,9 +102,10 @@ rm -rf /www/luci-static/resources/view/vpnroute /www/luci-static/resources/vpnro
 done
 
 chmod -R a+rX /www/luci-static/resources/vpnroute /www/luci-static/resources/view/vpnroute 	/usr/share/vpnroute /usr/share/luci/menu.d/luci-app-vpnroute.json /usr/share/rpcd/acl.d/luci-app-vpnroute.json
-chmod 755 /etc/init.d/vpnroute /etc/init.d/vpnroute-trace /usr/bin/vpnroute \
+chmod 755 /etc/init.d/vpnroute /etc/init.d/vpnroute-trace /etc/init.d/vpnroute-remote /usr/bin/vpnroute \
 	/usr/share/vpnroute/gen.uc /usr/share/vpnroute/status.uc /usr/share/vpnroute/trace.uc \
-	/usr/share/vpnroute/update.uc /usr/share/vpnroute/discover.uc /usr/share/vpnroute/probe.uc
+	/usr/share/vpnroute/update.uc /usr/share/vpnroute/discover.uc /usr/share/vpnroute/probe.uc \
+	/usr/share/vpnroute/remote.uc /usr/share/vpnroute/remote-run.sh /usr/share/vpnroute/wake.uc
 # служба диагностики запускается только по запросу, не при загрузке
 /etc/init.d/vpnroute-trace disable 2>/dev/null || true
 
@@ -149,6 +157,9 @@ fi
 
 # ---------- служба ----------
 /etc/init.d/vpnroute enable
+# без включённого удалённого доступа служба ничего не запускает
+/etc/init.d/vpnroute-remote enable
+/etc/init.d/vpnroute-remote restart 2>/dev/null || true
 if [ "$(uci -q get vpnroute.main.enabled)" = 1 ]; then
 	log "перезапускаю службу"
 	/etc/init.d/vpnroute restart

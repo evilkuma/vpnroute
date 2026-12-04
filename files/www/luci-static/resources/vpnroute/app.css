@@ -548,3 +548,7 @@ a.vr-chip:hover { border-color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
 	.vr *, .vr-dialog, .vr-toast { animation: none !important; transition: none !important; }
 }
+
+/* шаги «Как подключиться»: тема LuCI убирает номера */
+.vr .vr-details ol { list-style: decimal; margin: 10px 0 0; padding-left: 24px; max-width: 70ch; }
+.vr .vr-details ol li { margin-bottom: 6px; }

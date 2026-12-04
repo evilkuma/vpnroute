@@ -33,6 +33,10 @@ usage() {
   discover <домен>          с каких ещё доменов сайт загружает файлы (JSON;
                             страница открывается через VPN)
 
+  remote status             удалённый доступ к ПК: состояние (JSON)
+  remote on | off           включить или выключить удалённый доступ
+  remote wake               разбудить ПК по сети
+
   list-add <список> <домен|IP> [название]
                             добавить запись в список; вместо имени списка
                             «new» создаёт новый список с указанным названием
@@ -233,10 +237,32 @@ find_device() {
 	return 1
 }
 
+cmd_remote() {
+	local mac iface
+	case "$1" in
+		status) ucode /usr/share/vpnroute/remote.uc status ;;
+		on|off)
+			[ "$(uci -q get vpnroute.remote)" = remote ] || { echo "Сначала выберите ПК и вставьте ключ в LuCI" >&2; return 1; }
+			uci set vpnroute.remote.enabled="$([ "$1" = on ] && echo 1 || echo 0)"
+			uci commit vpnroute
+			/etc/init.d/vpnroute-remote reload
+			echo "Удалённый доступ $([ "$1" = on ] && echo включён || echo выключен)"
+			;;
+		wake)
+			mac="$(uci -q get vpnroute.remote.mac)"
+			iface="$(uci -q get vpnroute.main.lan_iface)"
+			[ -n "$mac" ] || { echo "Не выбран ПК" >&2; return 1; }
+			[ -f /usr/lib/ucode/socket.so ] || { echo "Не установлен пакет ucode-mod-socket" >&2; return 1; }
+			ucode /usr/share/vpnroute/wake.uc "$mac" "${iface%% *}" && echo "Сигнал пробуждения отправлен"
+			;;
+		*) echo "Ожидается status, on, off или wake" >&2; return 1 ;;
+	esac
+}
+
 cmd_status() {
 	local enabled running rules
 	enabled="$(uci -q get vpnroute.main.enabled)"
-	pidof xray >/dev/null && running="работает" || running="остановлен"
+	pgrep -f '[r]un -c /var/etc/vpnroute/xray.json' >/dev/null && running="работает" || running="остановлен"
 	nft list table inet vpnroute >/dev/null 2>&1 && rules="применены" || rules="не применены"
 	echo "Маршрутизация: $([ "$enabled" = 1 ] && echo включена || echo выключена)"
 	echo "Xray:          $running"
@@ -347,7 +373,8 @@ case "$1" in
 		sleep 1
 		cmd_status
 		;;
-	apply|reload) "$INIT" reload ;;
+	remote) shift; cmd_remote "$@" ;;
+	apply|reload) "$INIT" reload; /etc/init.d/vpnroute-remote reload ;;
 	start|stop|restart) "$INIT" "$1" ;;
 	device) shift; cmd_device "$@" ;;
 	trace) shift; cmd_trace "$@" ;;

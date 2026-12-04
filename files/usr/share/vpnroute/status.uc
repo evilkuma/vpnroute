@@ -35,7 +35,8 @@ uci.load('vpnroute');
 
 let res = {
 	enabled: uci.get('vpnroute', 'main', 'enabled') == '1',
-	running: sh('pidof xray') != '',
+	// второй Xray может работать для удалённого доступа, его не считаем
+	running: sh("pgrep -f '[r]un -c /var/etc/vpnroute/xray.json'") != '',
 	rules: system('nft list table inet vpnroute >/dev/null 2>&1') == 0,
 	version: split(sh('xray version 2>/dev/null'), '\n')[0] || '',
 	// метка файла стилей: после обновления браузер не возьмёт старую копию из кэша
